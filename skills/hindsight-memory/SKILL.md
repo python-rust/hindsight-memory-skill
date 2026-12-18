@@ -12,8 +12,11 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 | 工具 | 用途 |
 | --- | --- |
 | `memory_write` / `memory_write_private` | 写入团队共享 / 仅自己可见的记忆 |
-| `reflect` | **默认首选**：跨多条记忆综合出结论；默认沿共享 project 标签做多跳关联 |
+| `reflect` | **默认首选**：跨多条记忆综合出结论；默认只综合直接命中的项目（`expand: true` 才沿共享 project 标签多跳关联） |
 | `recall` | 精确检索原始条目；需要具体事实原文、多条相关结果或按 `types` 过滤时用 |
+| `search_pages` | 按中文关键词检索项目页面（长期文档），返回摘要和页面 `id` |
+| `get_page` | 按 `page_id` 读取页面全文（Markdown） |
+| `list_pages` | 列出当前可见的项目页面（长期文档），可按 `project` 过滤 |
 | `save_quick_ref` | 把值得复用的问题存成速查卡，系统自动生成并维护答案 |
 | `list_projects` | 列出已登记的 `project` 及说明 |
 | `list_memories` | 按时间浏览，可按 `q`/`type`/`project`/`version` 过滤，支持 `limit`/`offset` |
@@ -38,6 +41,12 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 - `project` 必填，规则同上；`scope` 默认 `team`（团队共享，只读团队记忆），可选 `private`（仅自己可见，读团队和你自己的 private 记忆）。
 - 后台生成完成前，查询暂不会用到该速查卡，不用重试或重建；你不需要再查、改、删。
 - 速查卡生成后 `reflect` 会自动检索；`recall` 命中时会在结果里附带 `quick_refs`（`question` + 现成答案 `content`；`detail: "full"` 时另带 id/scope/projects 等）。看到现成答案直接采用，不必再检索。
+
+## 页面（Pages）
+
+- 页面是系统按项目维护的长期文档（如整体架构边界、关键约定），由观察自动增量生成并定期全量重建；**只读**，没有写入工具。
+- 遇到整体架构、模块边界、关键约定这类宽问题时，先用 `search_pages`（中文关键词，`project` 可选）找页面；命中后用 `get_page(page_id)` 读全文，直接据此回答。不确定有哪些页面时用 `list_pages` 浏览。
+- 页面没命中、不相关、内容过时，或需要具体事实原文时，仍用 `reflect` / `recall`。速查卡（`quick_refs`）只来自 `save_quick_ref`，不会混入页面。
 
 ## 读
 
