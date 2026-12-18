@@ -4,33 +4,23 @@
 
 ## 安装 Skill
 
-通过 [skills CLI](https://github.com/vercel-labs/skills) 安装（需要 Node.js >= 22.20）：
+安装到用户级 `~/.agents/skills/hindsight-memory`（dsh 等读取 `~/.agents/skills` 的客户端可直接发现）。需要 Node.js >= 22.20：
 
 ```bash
-# 安装到当前项目（写入 .agents/skills/ 及检测到的 agent 目录）
-npx skills add python-rust/hindsight-memory-skill
-
-# 全局安装（当前用户所有项目可用）
-npx -y skills add python-rust/hindsight-memory-skill -g -a codex
+npx -y skills add python-rust/hindsight-memory-skill -g -a codex -y
 ```
 
-> `-a codex` 的全局安装路径是 `~/.agents/skills/hindsight-memory/`，dsh 以及其他读取 `~/.agents/skills` 的客户端都可以直接使用。如果你的客户端有专门的 `-a` 名称（如 `claude-code`、`cursor`），也可以换成对应名称；`-a '*'` 会安装到所有检测到的 agent。
+> `skills` CLI 没有单独的 dsh 名称，`-a codex` 的全局安装目录就是 `~/.agents/skills/`。
 
-只查看仓库内容不安装：
-
-```bash
-npx skills add python-rust/hindsight-memory-skill --list
-```
-
-更新已安装的 Skill：
+确认安装结果：
 
 ```bash
-npx skills update
+ls ~/.agents/skills/hindsight-memory/SKILL.md
 ```
 
 ## 配置 MCP
 
-把 `<YOUR_KEY>` 替换成管理员在后台签发的 `hbk_...` 密钥（每个同事单独一把，不要共用）。
+把 `<YOUR_KEY>` 替换成管理员在后台签发的 `hbk_...` 密钥（每人单独一把，不要共用）。
 
 ### 通用 MCP 配置（JSON）
 
