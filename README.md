@@ -68,4 +68,4 @@ claude mcp add --transport http memory https://mcp.pythonrust.icu:18891/mcp \
 
 保存后重启 dsh（或新开一个会话）。
 
-配置完成后，在对话里说起“之前定过”“我们的约定”之类的问题，Agent 会自动按 Skill 的规范调用 `recall` / `reflect` / `memory_write` 等工具。
+配置完成后，在对话里说起“之前定过”“我们的约定”之类的问题，Agent 会自动按 Skill 的规范调用 `reflect` / `recall` / `memory_write` 等工具。

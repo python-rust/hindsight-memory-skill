@@ -12,8 +12,8 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 | 工具 | 用途 |
 | --- | --- |
 | `memory_write` / `memory_write_private` | 写入团队共享 / 仅自己可见的记忆 |
-| `recall` | 语义 + 关键词检索；默认只回直接命中（关联项目见 `related_projects`） |
-| `reflect` | 跨多条记忆综合推理；`recall` 结果不满意时升级用它 |
+| `reflect` | **默认首选**：跨多条记忆综合出结论；默认沿共享 project 标签做多跳关联 |
+| `recall` | 精确检索原始条目；需要具体事实原文、多条相关结果或按 `types` 过滤时用 |
 | `save_quick_ref` | 把值得复用的问题存成速查卡，系统自动生成并维护答案 |
 | `list_projects` | 列出已登记的 `project` 及说明 |
 | `list_memories` | 按时间浏览，可按 `q`/`type`/`project`/`version` 过滤，支持 `limit`/`offset` |
@@ -21,7 +21,7 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 | `invalidate_memory` | 作废一条不该存在的记忆 |
 | `list_tags` | 查看已有标签，可用 `prefix` 过滤（如 `version:`） |
 
-工具名在部分客户端里带前缀（如 `mcp__memory__recall`）。
+工具名在部分客户端里带前缀（如 `mcp__memory__reflect`）。
 
 ## project：多标签闭集
 
@@ -36,15 +36,15 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 
 - 用户要求沉淀某个问答，或你刚靠记忆答出一个值得复用的问题（尤其是综合了多条记忆、或用 `reflect` 得出的结论）时，调 `save_quick_ref(question, project, scope?)` 存成速查卡；临时性追问不用建。`question` 用中文写清问题本身（不要写答案）；答案由系统根据记忆生成并自动维护，不需要你写答案，也不用判断答案是否稳定。同范围、同项目下已有近似问题会直接返回已有 id，不用先查重。
 - `project` 必填，规则同上；`scope` 默认 `team`（团队共享，只读团队记忆），可选 `private`（仅自己可见，读团队和你自己的 private 记忆）。
-- 后台生成完成前，相关 `recall` 暂不附带该速查卡，不用重试或重建；你不需要再查、改、删。
-- `recall` 命中会附带 `quick_refs`（`question` + 现成答案 `content`；`detail: "full"` 时另带 id/scope/projects 等），直接采用，不必再检索或 `reflect`。
+- 后台生成完成前，查询暂不会用到该速查卡，不用重试或重建；你不需要再查、改、删。
+- 速查卡生成后 `reflect` 会自动检索；`recall` 命中时会在结果里附带 `quick_refs`（`question` + 现成答案 `content`；`detail: "full"` 时另带 id/scope/projects 等）。看到现成答案直接采用，不必再检索。
 
 ## 读
 
-- 任务开始时、用户提到"之前""上次""我们定过"时、涉及已有约定或踩坑时，先 `recall`。
-- **`query` 用中文关键词或短语**（英文标识符、函数名、错误码原样保留），不要用英文整句或纯英文短语；`recall` 和 `reflect` 都一样。记忆统一用中文存储，中文 query 检索效果最好。
-- `recall` 返回零散事实（默认只回直接命中），结论要自己拼。**不满意就升级 `reflect`**：没直接答案、太零散、互相矛盾，或需要综合多条追原因/找规律时，用相同或更完整的 `query`/`project` 调 `reflect`，不要反复 `recall` 或硬答；`reflect` 返回综合结论。没查到就说没查到，不要编造。
-- 默认返回极简：`recall` / `list_memories` / `get_memory` 每条只有 `text`、`type`，结果里的 `version` 与 `detail` 无关，只在记忆带真实 commit 版本时出现，无真实版本不返回占位值；`list_projects` 默认只有名称和说明（`detail: "full"` 带计数）。**`detail: "full"` 只在确实需要 `id`、日期、`relation`、`state`、计数等定位/匹配信息时才传**，只想读内容、找答案时不要传，避免冗余字段占上下文。
+- **默认首选 `reflect`**：任务开始时、用户提到"之前""上次""我们定过"时、涉及已有约定、决策理由或踩坑时，用中文关键词调 `reflect`，它跨多条记忆综合给出结论（默认沿共享 project 标签做多跳关联；`expand: false` 只看直接命中）。
+- **`recall` 用于补充取证**：需要具体事实原文、多条相关条目，或按 `types` / `version` 过滤时才用 `recall`。它返回零散事实，结论要自己拼，不要靠反复 `recall` 凑结论；`reflect` 结论不够细时再 `recall` 看原文，或换更聚焦的中文 `query` 再 `reflect`。没查到就说没查到，不要编造。
+- **`query` 用中文关键词或短语**（英文标识符、函数名、错误码原样保留），不要用英文整句或纯英文短语；`reflect` 和 `recall` 都一样。记忆统一用中文存储，中文 query 检索效果最好。
+- 默认返回极简：`recall` / `list_memories` / `get_memory` 每条只有 `text`、`type`，结果里的 `version` 与 `detail` 无关，只在记忆带真实 commit 版本时出现，无真实版本不返回占位值；`reflect` 只返回综合后的 `text`；`list_projects` 默认只有名称和说明（`detail: "full"` 带计数）。**`detail: "full"` 只在确实需要 `id`、日期、`relation`、`state`、计数等定位/匹配信息时才传**，只想读内容、找答案时不要传，避免冗余字段占上下文。
 - 需要 `id` 时（如 `get_memory` 看详情、`invalidate_memory` 作废），先用 `recall` 或 `list_memories` 传 `detail: "full"` 找到 `id`，再按 `id` 操作。
 - `version` 参数只在要按某次代码提交筛选时传；不知道当前版本、非开发或与代码版本无关时不要传（不传可跨版本召回，不要编造版本号）。
 - `recall` 优先返回观察，已被观察覆盖的原始事实不再重复返回；尚未整理的原始事实仍会出现。两类行为不同：
@@ -53,7 +53,7 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 
 ## 写
 
-- 只有显式调用写入工具才会存。写入异步：刚写完立刻 `recall` 可能查不到，不要因此重写或反复确认；观察要等后台整理后才反映新事实，期间可能仍是旧说法。
+- 只有显式调用写入工具才会存。写入异步：刚写完立刻 `reflect` / `recall` 可能查不到，不要因此重写或反复确认；观察要等后台整理后才反映新事实，期间可能仍是旧说法。
 - 只存未来会话用得上的：决策及理由、约定/规范/流程、配置与版本约束、工具链与代码风格偏好、踩坑结论、待办与负责人。一条一事，写清主体和结论；不存寒暄、临时状态、整段对话、密钥。
 - **正文统一用中文**：`content` 和 `context` 都用中文，英文标识符、函数名、错误码、命令、配置键原样保留，不要整句写英文。
 - 共享还是个人：对别人也有用选 `memory_write`，只对自己有意义选 `memory_write_private`，拿不准选共享。写入后可见范围改不了，只有管理员能改。
@@ -78,7 +78,7 @@ memory_write_private(content: "我偏好用 advisory lock 而非 Redis 锁做下
 
 ## 记忆变了或写错了
 
-没有修改工具。写一条新的说明现状即可：系统会在后台把新旧说法综合成反映最新状态的观察，不必先 `recall` 找旧说法复述，也不要重复写同一件事。想保留"当时是这么定的"，靠事实的 `version` 标签，别指望观察。
+没有修改工具。写一条新的说明现状即可：系统会在后台把新旧说法综合成反映最新状态的观察，不必先查旧说法复述，也不要重复写同一件事。想保留"当时是这么定的"，靠事实的 `version` 标签，别指望观察。
 
 ```
 memory_write(content: "订单服务已改用 PostgreSQL advisory lock 做下单互斥，锁超时 5 秒", project: "server")
