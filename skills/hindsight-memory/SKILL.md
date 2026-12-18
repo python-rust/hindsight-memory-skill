@@ -43,7 +43,7 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 ## 读
 
 - 任务开始时、用户提到"之前""上次""我们定过"时、涉及已有约定或踩坑时，先 `recall`。
-- **`query` 用英文写**：英文关键词或短语即可，不要用中文整句（`recall` 和 `reflect` 都一样），检索效果更好。
+- **`query` 用与记忆相同的语言写关键词**：中文记忆用中文关键词（英文标识符、函数名、错误码原样保留），英文记忆才用英文关键词；关键词或短语即可，不要用整句。`recall` 和 `reflect` 都一样；中文记忆不要用纯英文 query，分数容易低于阈值导致查不到。
 - `recall` 返回的是零散事实（默认只回直接命中），结论要你自己拼。**结果不满意就升级 `reflect`**：没直接答案、太零散、互相矛盾，或需要综合多条追原因/找规律时，用相同或更完整的 `query`/`project` 调 `reflect`，不要反复 `recall` 或硬答；`reflect` 返回综合后的结论。没查到就说没查到，不要编造。
 - 默认返回极简：`recall` / `list_memories` / `get_memory` 每条只有 `text`、`type`，记忆带真实 commit 版本时附带 `version`（没有真实版本不返回占位值）；`list_projects` 只有名称和说明。**`detail: "full"` 只在确实需要额外定位/匹配信息时才传**（`id`、日期、`relation`、`state`、项目计数等）；只是想读内容、找答案时不要传，避免冗余字段占用上下文。
 - 需要 `id` 时（如 `get_memory` 看详情、`invalidate_memory` 作废），先用 `recall` 或 `list_memories` 传 `detail: "full"` 找到 `id`，再按 `id` 操作；平时不要默认带 `full`。
