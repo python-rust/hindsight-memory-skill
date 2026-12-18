@@ -20,12 +20,12 @@ description: 长期记忆读写规范。需要回忆过去的约定、决策、�
 3. 需要具体事实原文、多条条目、按 `types` / `version` 过滤时用 `recall`；`reflect` 结论不够细时再 `recall`，或换更聚焦的中文 `query` 重试。没查到就说没查到，不要编造。
 
 - `query` 用中文关键词或短语（英文标识符、函数名、错误码原样保留），不要用英文整句。
-- 结果默认极简：`recall` / `list_memories` / `get_memory` 每条只有 `text`、`type`，带真实 commit 版本时附 `version`；`reflect` 返回综合后的 `text`。需要 `id`、日期、`relation`、`state` 等定位信息才传 `detail: "full"`。
+- 结果默认极简：`recall` / `list_memories` / `get_memory` 每条只有 `text`、`type`；`reflect` 返回综合后的 `text`。需要 `id`、日期、`relation`、`state` 等定位信息才传 `detail: "full"`；需要每条记忆的 commit 版本才传 `include_version: true`。
 - `recall` 默认只返回直接命中；`related_projects`（如有）列出可关联的其他项目名（不含内容），可按其再查或传 `expand: true` 带出关联结果（此时关联结果才带 `relation` / `via_projects` / `hops`）。
 - `recall` 优先返回观察，被观察覆盖的原始事实不再重复；未整理的原始事实仍会出现。只取原始事实传 `types: ["world", "experience"]`。
   - **事实**（`world` / `experience`）：带写入时的 `version`，可按 commit 过滤。
   - **观察**（`observation`）：后台综合多条事实的结论，永远跨版本，不受 `version` 过滤；查旧版本时不要当成那个版本的认知。
-- `version` 只在要按某次代码提交筛选时传；不知道、非开发或与代码版本无关时不传。`list_tags(prefix?)` 可查看现有标签（如 `version:`）。
+- `version` 只在要按某次代码提交筛选时传；不知道、非开发或与代码版本无关时不传。`include_version: true` 只在需要看到条目所属版本时传（默认不返回 `version`）。`list_tags(prefix?)` 可查看现有标签（如 `version:`）。
 
 ## 写
 
