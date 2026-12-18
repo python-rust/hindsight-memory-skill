@@ -5,11 +5,11 @@ description: 长期记忆读写规范。需要回忆过去的约定、决策、�
 
 # 长期记忆
 
-记忆通过 hindsight-memory 工具读写：身份、可见范围和写入时间由服务端自动记录，不用也不能自己指定；读取只返回你自己的记忆和团队共享记忆。工具名在部分客户端带前缀（如 `mcp__memory__reflect`），参数与默认值以工具描述为准。
+记忆通过 hindsight-memory 工具读写：身份、可见范围和写入时间由系统自动记录，不用也不能自己指定；读取只返回你自己的记忆和团队共享记忆。工具名在部分客户端带前缀（如 `mcp__memory__reflect`），参数与默认值以工具描述为准。
 
 ## 概念
 
-- **记忆**：一条事实或观察，带 `project` 标签；回答前用 `reflect` 取综合结论，需要原文时用 `recall`。
+- **记忆**：一条事实或观察，带 `project` 标签；需要回忆时用 `reflect` 取综合结论，需要原文时用 `recall`。
 - **速查卡**：一个值得复用的问答（`question`），答案由系统根据记忆生成并维护；`reflect` 会自动检索，`recall` 命中会附带 `quick_refs`。
 - **总览**：系统按宽主题自动整理的长期资料（如整体架构、模块边界、关键约定），一个宽主题一篇，随记忆自动更新；阅读用 `search_overviews` / `get_overview` / `list_overviews`。
 
@@ -44,7 +44,7 @@ memory_write_private(content: "我偏好用 advisory lock 而非 Redis 锁做下
 ## project：闭集多标签
 
 - 只能填已登记项目（工具描述会列出全部合法值，也可调 `list_projects`）；需要新项目让用户去后台登记，不要自编或拿别的项目顶替。
-- 必填：`memory_write*`、`recall`、`reflect`、`save_quick_ref`、`create_overview`；可选过滤：`list_memories`、`search_overviews`、`list_overviews`。没有具体项目（如非开发同事）传 `general`。
+- 必填：`memory_write`、`memory_write_private`、`recall`、`reflect`、`save_quick_ref`、`create_overview`；可选过滤：`list_memories`、`search_overviews`、`list_overviews`。没有具体项目（如非开发同事）传 `general`。
 - 数组按标签匹配：写入、速查卡、总览传数组会打上全部项目标签（如 `["client", "subrepo"]`）；读取数组是「或」，命中任一即可。子仓库在不同端用法不同就分开写两条。
 - `general` 是内置项目，放跨项目通用知识，不可删改；不自动穿透、不参与关联扩展，需要时显式查 `["general"]`。
 
