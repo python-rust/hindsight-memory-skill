@@ -28,7 +28,7 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 - `project` 只能填已登记项目（工具描述会列出全部合法值，也可调 `list_projects`）；需要新项目让用户去后台登记，不要自编或拿别的项目顶替。
 - 写入、`recall`、`reflect` 必填：单个项目名或数组（至少 1 个）。漏传、留空、空数组、未登记都会报错；没有具体项目（如非开发同事）传 `general`，仍须显式传。
 - 写入传数组会打上全部这些项目标签（如 `["client", "subrepo"]`）；子仓库在不同端用法不同，就分开写两条，各带 `["client", "subrepo"]`、`["server", "subrepo"]`。读取按「任一标签命中」：查询数组是「或」，命中任一即可（如 `["desktop", "server"]` 返回属于任一者的记忆；查 `["client"]` 也命中 `{client, subrepo}`）。
-- `recall` 默认只返回直接命中；有关联项目时顶层附带 `related_projects`（沿共享 project 标签能连到的其他项目名，不含内容），可按这些项目再查，或传 `expand: true` 一并带出关联结果（关联结果在 `detail: "full"` 下才带 `relation`/`via_projects`/`hops`）。`reflect` 默认沿共享标签做多跳关联综合，传 `expand: false` 只看直接命中。
+- `recall` 默认只返回直接命中；有关联项目时顶层附带 `related_projects`（沿共享 project 标签能连到的其他项目名，不含内容），可按这些项目再查，或传 `expand: true` 一并带出关联结果（关联结果在 `detail: "full"` 下才带 `relation`/`via_projects`/`hops`）。`reflect` 默认只综合直接命中的项目，不会混入其他项目；需要沿共享标签做多跳关联综合时传 `expand: true`。
 - `general` 放跨项目通用知识，内置不可删改；不自动穿透、不参与关联扩展，需要时显式查 `["general"]`。
 - `list_memories` 的 `project` 可选，数组按「或」筛选，不做扩展；`list_tags` 用 `prefix`；`get_memory` 只按 `memory_id` 读取。
 
@@ -41,7 +41,7 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 
 ## 读
 
-- **默认首选 `reflect`**：任务开始时、用户提到"之前""上次""我们定过"时、涉及已有约定、决策理由或踩坑时，用中文关键词调 `reflect`，它跨多条记忆综合给出结论（默认沿共享 project 标签做多跳关联；`expand: false` 只看直接命中）。
+- **默认首选 `reflect`**：任务开始时、用户提到"之前""上次""我们定过"时、涉及已有约定、决策理由或踩坑时，用中文关键词调 `reflect`，它跨多条记忆综合给出结论，默认只综合直接命中的项目，不会混入其他项目；需要沿共享 project 标签做多跳关联综合时才传 `expand: true`。
 - **`recall` 用于补充取证**：需要具体事实原文、多条相关条目，或按 `types` / `version` 过滤时才用 `recall`。它返回零散事实，结论要自己拼，不要靠反复 `recall` 凑结论；`reflect` 结论不够细时再 `recall` 看原文，或换更聚焦的中文 `query` 再 `reflect`。没查到就说没查到，不要编造。
 - **`query` 用中文关键词或短语**（英文标识符、函数名、错误码原样保留），不要用英文整句或纯英文短语；`reflect` 和 `recall` 都一样。记忆统一用中文存储，中文 query 检索效果最好。
 - 默认返回极简：`recall` / `list_memories` / `get_memory` 每条只有 `text`、`type`，结果里的 `version` 与 `detail` 无关，只在记忆带真实 commit 版本时出现，无真实版本不返回占位值；`reflect` 只返回综合后的 `text`；`list_projects` 默认只有名称和说明（`detail: "full"` 带计数）。**`detail: "full"` 只在确实需要 `id`、日期、`relation`、`state`、计数等定位/匹配信息时才传**，只想读内容、找答案时不要传，避免冗余字段占上下文。
