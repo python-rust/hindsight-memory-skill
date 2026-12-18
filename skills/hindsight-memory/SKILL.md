@@ -1,6 +1,6 @@
 ---
 name: hindsight-memory
-description: 长期记忆的读写规范。需要回忆过去的约定、决策、偏好或踩坑，要写入值得长期保留的事实、沉淀速查卡，或查询/维护项目页面时使用。
+description: 长期记忆的读写规范。需要回忆过去的约定、决策、偏好或踩坑，要写入值得长期保留的事实、沉淀速查卡，或查询/维护项目文档时使用。
 ---
 
 # 长期记忆
@@ -14,13 +14,13 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 | `memory_write` / `memory_write_private` | 写入团队共享 / 仅自己可见的记忆 |
 | `reflect` | **默认首选**：跨多条记忆综合出结论；默认只综合直接命中的项目（`expand: true` 才沿共享 project 标签多跳关联） |
 | `recall` | 精确检索原始条目；需要具体事实原文、多条相关结果或按 `types` 过滤时用 |
-| `search_pages` | 按中文关键词检索项目页面（长期文档），返回摘要和页面 `id` |
-| `get_page` | 按 `page_id` 读取页面全文（Markdown） |
-| `list_pages` | 列出当前可见的项目页面（长期文档），可按 `project` 过滤 |
-| `create_page` | 把值得长期保留的宽主题存成项目页面，系统后台生成并自动维护 |
-| `update_page` | 改页面标题或整理范围（改 `source_query` 会整页重建） |
-| `refresh_page` | 手动刷新页面：默认增量，`mode: "full"` 全量重写 |
-| `delete_page` | 删除页面及其底层心智模型，不可恢复 |
+| `search_docs` | 按中文关键词检索项目文档（系统自动整理的长期文档），返回摘要和 `id` |
+| `get_doc` | 按 `doc_id` 读取项目文档全文（Markdown） |
+| `list_docs` | 列出当前可见的项目文档，可按 `project` 过滤 |
+| `create_doc` | 把值得长期保留的宽主题写成项目文档，系统后台生成并自动维护 |
+| `update_doc` | 改项目文档标题或整理范围（改 `source_query` 会整篇重建） |
+| `refresh_doc` | 手动刷新项目文档：默认增量，`mode: "full"` 全量重写 |
+| `delete_doc` | 删除项目文档，不可恢复 |
 | `save_quick_ref` | 把值得复用的问题存成速查卡，系统自动生成并维护答案 |
 | `list_projects` | 列出已登记的 `project` 及说明 |
 | `list_memories` | 按时间浏览，可按 `q`/`type`/`project`/`version` 过滤，支持 `limit`/`offset` |
@@ -46,13 +46,13 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 - 后台生成完成前，查询暂不会用到该速查卡，不用重试或重建；你不需要再查、改、删。
 - 速查卡生成后 `reflect` 会自动检索；`recall` 命中时会在结果里附带 `quick_refs`（`question` + 现成答案 `content`；`detail: "full"` 时另带 id/scope/projects 等）。看到现成答案直接采用，不必再检索。
 
-## 页面（Pages）
+## 项目文档（docs）
 
-- 页面是系统按项目维护的长期文档（如整体架构边界、关键约定），由观察自动增量生成并定期全量重建。
-- 遇到整体架构、模块边界、关键约定这类宽问题时，先用 `search_pages`（中文关键词，`project` 可选）找页面；命中后用 `get_page(page_id)` 读全文，直接据此回答。不确定有哪些页面时用 `list_pages` 浏览。
-- 页面没命中、不相关、内容过时，或需要具体事实原文时，仍用 `reflect` / `recall`。速查卡（`quick_refs`）只来自 `save_quick_ref`，不会混入页面。
-- 用户要求沉淀一个宽主题（如"把 desktop 的架构边界整理成文档"），或你发现某个宽主题值得长期维护时，可用 `create_page(name, source_query, project, scope?)`：`name` 是简短中文标题，`source_query` 写清要整理的问题和范围（中文），`project` 必填闭集，`scope` 默认 `team`、可选 `private`。页面宜少而精，一个宽主题一页；单个问答沉淀用 `save_quick_ref`。同范围同项目已有近似标题或问题时直接返回已有 `id`，不用先查重。生成异步，刚建完不用重试，稍后用 `get_page` 读取。
-- 维护已有页面：`update_page(page_id, name?, source_query?)` 改标题或整理范围（只传要改的字段；改 `source_query` 会在后台按新问题整页重建，稍后用 `get_page` 读取）；`refresh_page(page_id, mode?)` 手动刷新（平时自动刷新，只有内容明显过时、漂移或大改后才用，`mode: "full"` 忽略旧内容全量重写）；`delete_page(page_id)` 删除页面，不可恢复，只在确认无用、重复或用户明确要求时用，不确定先问用户。页面正文不能手写，只能通过改范围或刷新重建。
+- 项目文档是系统按项目维护的长期文档（如整体架构边界、关键约定），由记忆自动增量生成并定期全量重建；每个宽主题一篇。
+- 遇到整体架构、模块边界、关键约定这类宽问题时，先用 `search_docs`（中文关键词，`project` 可选）找文档；命中后用 `get_doc(doc_id)` 读全文，直接据此回答。不确定有哪些文档时用 `list_docs` 浏览。
+- 文档没命中、不相关、内容过时，或需要具体事实原文时，仍用 `reflect` / `recall`。速查卡（`quick_refs`）只来自 `save_quick_ref`，不会混入项目文档。
+- 用户要求沉淀一个宽主题（如"把 desktop 的架构边界整理成文档"），或你发现某个宽主题值得长期维护时，可用 `create_doc(name, source_query, project, scope?)`：`name` 是简短中文标题，`source_query` 写清要整理的问题和范围（中文），`project` 必填闭集，`scope` 默认 `team`、可选 `private`。文档宜少而精，一个宽主题一篇；单个问答沉淀用 `save_quick_ref`。同范围同项目已有近似标题或范围时直接返回已有 `id`，不用先查重。生成异步，刚建完不用重试，稍后用 `get_doc` 读取。
+- 维护已有文档：`update_doc(doc_id, name?, source_query?)` 改标题或整理范围（只传要改的字段；改 `source_query` 会在后台按新范围整篇重建，稍后用 `get_doc` 读取）；`refresh_doc(doc_id, mode?)` 手动刷新（平时自动刷新，只有内容明显过时、漂移或大改后才用，`mode: "full"` 忽略旧内容全量重写）；`delete_doc(doc_id)` 删除文档，不可恢复，只在确认无用、重复或用户明确要求时用，不确定先问用户。文档正文不能手写，只能通过改范围或刷新重建。
 
 ## 读
 
