@@ -17,6 +17,7 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 | `search_pages` | 按中文关键词检索项目页面（长期文档），返回摘要和页面 `id` |
 | `get_page` | 按 `page_id` 读取页面全文（Markdown） |
 | `list_pages` | 列出当前可见的项目页面（长期文档），可按 `project` 过滤 |
+| `create_page` | 把值得长期保留的宽主题存成项目页面，系统后台生成并自动维护 |
 | `save_quick_ref` | 把值得复用的问题存成速查卡，系统自动生成并维护答案 |
 | `list_projects` | 列出已登记的 `project` 及说明 |
 | `list_memories` | 按时间浏览，可按 `q`/`type`/`project`/`version` 过滤，支持 `limit`/`offset` |
@@ -44,9 +45,10 @@ description: 长期记忆的读写规范。需要回忆过去的约定、决策�
 
 ## 页面（Pages）
 
-- 页面是系统按项目维护的长期文档（如整体架构边界、关键约定），由观察自动增量生成并定期全量重建；**只读**，没有写入工具。
+- 页面是系统按项目维护的长期文档（如整体架构边界、关键约定），由观察自动增量生成并定期全量重建。
 - 遇到整体架构、模块边界、关键约定这类宽问题时，先用 `search_pages`（中文关键词，`project` 可选）找页面；命中后用 `get_page(page_id)` 读全文，直接据此回答。不确定有哪些页面时用 `list_pages` 浏览。
 - 页面没命中、不相关、内容过时，或需要具体事实原文时，仍用 `reflect` / `recall`。速查卡（`quick_refs`）只来自 `save_quick_ref`，不会混入页面。
+- 用户要求沉淀一个宽主题（如"把 desktop 的架构边界整理成文档"），或你发现某个宽主题值得长期维护时，可用 `create_page(name, source_query, project, scope?)`：`name` 是简短中文标题，`source_query` 写清要整理的问题和范围（中文），`project` 必填闭集，`scope` 默认 `team`、可选 `private`。页面宜少而精，一个宽主题一页；单个问答沉淀用 `save_quick_ref`。同范围同项目已有近似标题或问题时直接返回已有 `id`，不用先查重。生成异步，刚建完不用重试或反复查询，稍后用 `get_page` 读取。
 
 ## 读
 
