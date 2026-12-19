@@ -16,12 +16,12 @@ description: 长期记忆读写规范。需要回忆过去的约定、决策、�
 ## 读
 
 1. 宽问题（整体架构、模块边界、关键约定）先 `search_overviews`（中文关键词，`project` 可选）找总览，命中后 `get_overview(overview_id)` 读全文，直接据此回答；不确定有哪些总览用 `list_overviews`。总览没命中、不相关或内容过时，再走下面两步。
-2. 任务开始，或用户提到“之前 / 上次 / 我们定过”，或涉及已有约定、决策、踩坑时，先用中文关键词调 `reflect`（`project` 必填）。默认只综合直接命中的项目；沿共享 project 标签多跳关联才传 `expand: true`。
+2. 任务开始，或用户提到“之前 / 上次 / 我们定过”，或涉及已有约定、决策、踩坑时，先用中文关键词调 `reflect`（`project` 必填）。默认综合所给项目 + `general`（读取时会自动带上）；沿共享 project 标签多跳关联才传 `expand: true`。
 3. 需要具体事实原文、多条条目、按 `types` / `version` 过滤时用 `recall`；`reflect` 结论不够细时再 `recall`，或换更聚焦的中文 `query` 重试。没查到就说没查到，不要编造。
 
 - `query` 用中文关键词或短语（英文标识符、函数名、错误码原样保留），不要用英文整句。
 - 结果默认极简：`recall` / `list_memories` / `get_memory` 每条只有 `text`、`type`；`reflect` 返回综合后的 `text`。需要 `id`、日期、`relation`、`state` 等定位信息才传 `detail: "full"`；需要每条记忆的 commit 版本才传 `include_version: true`。
-- `recall` 默认只返回直接命中；`related_projects`（如有）列出可关联的其他项目名（不含内容），可按其再查或传 `expand: true` 带出关联结果（此时关联结果才带 `relation` / `via_projects` / `hops`）。
+- `recall` 默认只返回所给项目 + `general`（自动带上）的直接命中；`related_projects`（如有）列出可关联的其他项目名（不含内容），可按其再查或传 `expand: true` 带出关联结果（此时关联结果才带 `relation` / `via_projects` / `hops`）。
 - `recall` 优先返回观察，被观察覆盖的原始事实不再重复；未整理的原始事实仍会出现。只取原始事实传 `types: ["world", "experience"]`。
   - **事实**（`world` / `experience`）：带写入时的 `version`，可按 commit 过滤。
   - **观察**（`observation`）：后台综合多条事实的结论，永远跨版本，不受 `version` 过滤；查旧版本时不要当成那个版本的认知。
@@ -46,7 +46,7 @@ memory_write_private(content: "我偏好用 advisory lock 而非 Redis 锁做下
 - 只能填已登记项目（工具描述会列出全部合法值，也可调 `list_projects`）；需要新项目让用户去后台登记，不要自编或拿别的项目顶替。
 - 必填：`memory_write`、`memory_write_private`、`recall`、`reflect`、`save_quick_ref`、`create_overview`；可选过滤：`list_memories`、`search_overviews`、`list_overviews`。没有具体项目（如非开发同事）传 `general`。
 - 数组按标签匹配：写入、速查卡、总览传数组会打上全部项目标签（如 `["client", "subrepo"]`）；读取数组是「或」，命中任一即可。子仓库在不同端用法不同就分开写两条。
-- `general` 是内置项目，放跨项目通用知识，不可删改；不自动穿透、不参与关联扩展，需要时显式查 `["general"]`。
+- `general` 是内置项目，放跨项目通用知识（非开发同事常写在这里），不可删改；所有按 project 的读取（`recall` / `reflect` / `list_memories` / 总览搜索与列表）都会自动带上 `general`，无需显式传。写入、速查卡、总览的归属标签仍只按显式传入的 project，不自动加 `general`。
 
 ## 速查卡
 
