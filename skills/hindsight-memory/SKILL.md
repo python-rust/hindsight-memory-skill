@@ -21,6 +21,7 @@ description: 长期记忆读写规范。需要回忆过去的约定、决策、�
 
 - `query` 用中文关键词或短语（英文标识符、函数名、错误码原样保留），不要用英文整句。
 - 所有工具返回纯文本，不是 JSON：记忆与总览逐条编号成行，默认只有正文；需要 `id`、日期、`state` 等定位信息才传 `detail: "full"`（行首方括号带出）。没命中会明说未命中，不要当成出错。
+- 结果过长会被截断，并明说省略了多少条或多少字符，同时给出该工具真正可行的续读方式：`list_memories` 传 `offset`（= 本次 `offset` + 已显示条数）、`get_overview` 传 `offset`（= 提示里的「已读到第 N 字符」）、`list_tags` 传 `prefix`、其余工具缩小 `query` / `project` / `types` 或传 `expand: false`。照提示做，不要因为被截断就原样重发同一个请求。
 - `recall` / `reflect` 默认覆盖所给项目 + 全部子仓库/嵌套子仓库 + `general`（自动带上）：经子仓库带出的命中标「经 a → b」（从查询项目到来源项目的路径），末尾列出已带出的子项目；配套/横向联系（如 rson-rpc 与 openrpc-ts）只在末尾提示，不会自动带入记忆，需要时按提示里的项目名单独查。`expand: false` 时只查所给项目本身 + `general`。
 - `recall` 优先返回观察，被观察覆盖的原始事实不再重复；未整理的原始事实仍会出现。只取原始事实传 `types: ["world", "experience"]`。
   - **事实**（`world` / `experience`）：写入时认可并记录的原始事实。
@@ -59,7 +60,7 @@ memory_write_private(content: "我偏好用 advisory lock 而非 Redis 锁做下
 
 - 宽主题值得长期维护就调 `create_overview(name, source_query, project, scope?)`：`name` 用中文写简短标题，`source_query` 写清要覆盖的问题和范围。总览宜少而精，一个宽主题一篇；单个问答用 `save_quick_ref`。近似总览会返回已有 id，不用查重。
 - 总览正文由系统异步生成并自动刷新，不能手写：改标题或范围用 `update_overview(overview_id, name?, source_query?)`（只传要改的字段；改 `source_query` 会在后台整篇重建）；内容明显过时、漂移或大改后用 `refresh_overview(overview_id, mode?)`（平时自动刷新，非必要不调；`mode: "full"` 忽略旧内容全量重写）；`delete_overview(overview_id)` 不可恢复，确认无用或重复才用，不确定先问用户。
-- 生成或刷新后稍后用 `get_overview` 读取，不用反复查询。
+- 生成或刷新后稍后用 `get_overview` 读取，不用反复查询。正文过长会分窗返回：末尾提示「已读到第 N 字符」，继续读传 `get_overview(overview_id, offset=N)`，不要重读全文。`list_overviews(project?, limit?)` 的 `limit` 可限制返回篇数。
 
 ## 记忆过时或写错了
 
