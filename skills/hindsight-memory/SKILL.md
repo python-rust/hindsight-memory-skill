@@ -20,8 +20,8 @@ description: 长期记忆读写规范。需要回忆过去的约定、决策、�
 3. 需要具体事实原文、多条条目、按 `types` 过滤时用 `recall`；`reflect` 结论不够细时再 `recall`，或换更聚焦的中文 `query` 重试。没查到就说没查到，不要编造。
 
 - `query` 用中文关键词或短语（英文标识符、函数名、错误码原样保留），不要用英文整句。
-- 结果默认极简：`recall` / `list_memories` / `get_memory` 每条默认只有 `text`（`recall` 关联命中附带 `relation: "related"` 与 `via` 路径）；`reflect` 返回综合后的 `text`。需要 `id`、日期、`state` 等定位信息才传 `detail: "full"`。
-- `recall` / `reflect` 默认覆盖所给项目 + 全部子仓库/嵌套子仓库 + `general`（自动带上），关联命中带 `relation` 与 `via`（从查询项目到来源项目的路径）。`related_projects` 是可达项目的嵌套树（键为项目名，嵌套为包含路径，`{}` 为叶子）；`linked_projects` 是配套/横向联系提示（如 rson-rpc 与 openrpc-ts），不会自动带入记忆，需要时按提示里的项目名单独查。`expand: false` 时只查所给项目本身 + `general`，`related_projects` 仍会列出。
+- 结果默认极简：`recall` 的 `results`、`list_memories` 的 `items` 是文本字符串数组（不重复 `text` 键）；`recall` 里只有经子仓库带出的关联命中是带 `via` 路径的对象；`get_memory` 默认只回 `text`；`reflect` 返回综合后的 `text`。需要 `id`、日期、`state` 等定位信息才传 `detail: "full"`（每条变成对象）。
+- `recall` / `reflect` 默认覆盖所给项目 + 全部子仓库/嵌套子仓库 + `general`（自动带上），关联命中带 `via`（从查询项目到来源项目的路径）。`related_projects` 是可达项目的嵌套树（键为项目名，嵌套为包含路径，`{}` 为叶子）；`linked_projects` 是配套/横向联系提示（如 rson-rpc 与 openrpc-ts），不会自动带入记忆，需要时按提示里的项目名单独查。`expand: false` 时只查所给项目本身 + `general`，`related_projects` 仍会列出。
 - `recall` 优先返回观察，被观察覆盖的原始事实不再重复；未整理的原始事实仍会出现。只取原始事实传 `types: ["world", "experience"]`。
   - **事实**（`world` / `experience`）：写入时认可并记录的原始事实。
   - **观察**（`observation`）：后台综合多条事实的结论；同一项目范围的事实统一整理，不按提交或版本分域。
