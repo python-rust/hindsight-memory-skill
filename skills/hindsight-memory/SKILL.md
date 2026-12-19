@@ -16,7 +16,7 @@ description: 长期记忆读写规范。需要回忆过去的约定、决策、�
 ## 读
 
 1. 宽问题（整体架构、模块边界、关键约定）先 `search_overviews`（中文关键词，`project` 可选）找总览，命中后 `get_overview(overview_id)` 读全文，直接据此回答；不确定有哪些总览用 `list_overviews`。总览没命中、不相关或内容过时，再走下面两步。
-2. 任务开始，或用户提到“之前 / 上次 / 我们定过”，或涉及已有约定、决策、踩坑时，先用中文关键词调 `reflect`（`project` 必填）。默认综合所给项目 + 全部子仓库/嵌套子仓库（按仓库包含图向下展开）+ `general`（自动带上）；只查直接项目传 `expand: false`。
+2. 涉及已有约定、决策、踩坑、偏好，或需要判断某件事是否已有结论、避免重复过去的工作时，先用中文关键词调 `reflect`（`project` 必填）。默认综合所给项目 + 全部子仓库/嵌套子仓库（按仓库包含图向下展开）+ `general`（自动带上）；只查直接项目传 `expand: false`。
 3. 需要具体事实原文、多条条目、按 `types` 过滤时用 `recall`；`reflect` 结论不够细时再 `recall`，或换更聚焦的中文 `query` 重试。没查到就说没查到，不要编造。
 
 - `query` 用中文关键词或短语（英文标识符、函数名、错误码原样保留），不要用英文整句。
@@ -51,14 +51,14 @@ memory_write_private(content: "我偏好用 advisory lock 而非 Redis 锁做下
 
 ## 速查卡
 
-- 用户要求沉淀，或刚靠记忆答出一个值得复用的问答（尤其综合了多条记忆或 `reflect` 结论）时，调 `save_quick_ref(question, project, scope?)`；临时性追问不用建。
+- 问答值得复用（尤其综合了多条记忆或 `reflect` 结论）就调 `save_quick_ref(question, project, scope?)`；一次性、临时性追问不用建。
 - `question` 用中文写问题本身（不要写答案）；答案由系统生成并自动维护。同项目同范围已有近似问题会直接返回已有 id，不用查重。`scope` 默认 `team`，可选 `private`（仅自己可见）。
 - 生成完成前查询暂不会用到它，不用重试或重建。生成后 `reflect` 自动检索；`recall` 命中时附带 `quick_refs`（`question` + 现成答案 `content`），直接采用。
 
 ## 总览
 
-- 用户要求沉淀一个宽主题，或发现某个宽主题值得长期维护时，调 `create_overview(name, source_query, project, scope?)`：`name` 用中文写简短标题，`source_query` 写清要覆盖的问题和范围。总览宜少而精，一个宽主题一篇；单个问答用 `save_quick_ref`。近似总览会返回已有 id，不用查重。
-- 总览正文由系统异步生成并自动刷新，不能手写：改标题或范围用 `update_overview(overview_id, name?, source_query?)`（只传要改的字段；改 `source_query` 会在后台整篇重建）；内容明显过时、漂移或大改后用 `refresh_overview(overview_id, mode?)`（平时自动刷新，非必要不调；`mode: "full"` 忽略旧内容全量重写）；`delete_overview(overview_id)` 不可恢复，确认无用、重复或用户明确要求才用，不确定先问用户。
+- 宽主题值得长期维护就调 `create_overview(name, source_query, project, scope?)`：`name` 用中文写简短标题，`source_query` 写清要覆盖的问题和范围。总览宜少而精，一个宽主题一篇；单个问答用 `save_quick_ref`。近似总览会返回已有 id，不用查重。
+- 总览正文由系统异步生成并自动刷新，不能手写：改标题或范围用 `update_overview(overview_id, name?, source_query?)`（只传要改的字段；改 `source_query` 会在后台整篇重建）；内容明显过时、漂移或大改后用 `refresh_overview(overview_id, mode?)`（平时自动刷新，非必要不调；`mode: "full"` 忽略旧内容全量重写）；`delete_overview(overview_id)` 不可恢复，确认无用或重复才用，不确定先问用户。
 - 生成或刷新后稍后用 `get_overview` 读取，不用反复查询。
 
 ## 记忆过时或写错了
