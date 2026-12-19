@@ -10,7 +10,7 @@ description: 长期记忆读写规范。需要回忆过去的约定、决策、�
 ## 概念
 
 - **记忆**：一条事实或观察，带 `project` 归属标签，按仓库包含图关联；需要回忆时用 `reflect` 取综合结论，需要原文时用 `recall`。
-- **速查卡**：一个值得复用的问答（`question`），答案由系统根据记忆生成并维护；`reflect` 会自动检索，`recall` 命中会附带 `quick_refs`。
+- **速查卡**：一个值得复用的问答（`question`），答案由系统根据记忆生成并维护；`reflect` 会自动检索，`recall` 命中会附带现成答案（问/答）。
 - **总览**：系统按宽主题自动整理的长期资料（如整体架构、模块边界、关键约定），一个宽主题一篇，随记忆自动更新；阅读用 `search_overviews` / `get_overview` / `list_overviews`。
 
 ## 读
@@ -20,8 +20,8 @@ description: 长期记忆读写规范。需要回忆过去的约定、决策、�
 3. 需要具体事实原文、多条条目、按 `types` 过滤时用 `recall`；`reflect` 结论不够细时再 `recall`，或换更聚焦的中文 `query` 重试。没查到就说没查到，不要编造。
 
 - `query` 用中文关键词或短语（英文标识符、函数名、错误码原样保留），不要用英文整句。
-- 结果默认极简：`recall` 的 `results`、`list_memories` 的 `items` 是文本字符串数组（不重复 `text` 键）；`recall` 里只有经子仓库带出的关联命中是带 `via` 路径的对象；`get_memory` 默认只回 `text`；`reflect` 返回综合后的 `text`。需要 `id`、日期、`state` 等定位信息才传 `detail: "full"`（每条变成对象）。
-- `recall` / `reflect` 默认覆盖所给项目 + 全部子仓库/嵌套子仓库 + `general`（自动带上），关联命中带 `via`（从查询项目到来源项目的路径）。`related_projects` 是可达项目的嵌套树（键为项目名，嵌套为包含路径，`{}` 为叶子）；`linked_projects` 是配套/横向联系提示（如 rson-rpc 与 openrpc-ts），不会自动带入记忆，需要时按提示里的项目名单独查。`expand: false` 时只查所给项目本身 + `general`，`related_projects` 仍会列出。
+- 所有工具返回纯文本，不是 JSON：记忆与总览逐条编号成行，默认只有正文；需要 `id`、日期、`state` 等定位信息才传 `detail: "full"`（行首方括号带出）。没命中会明说未命中，不要当成出错。
+- `recall` / `reflect` 默认覆盖所给项目 + 全部子仓库/嵌套子仓库 + `general`（自动带上）：经子仓库带出的命中标「经 a → b」（从查询项目到来源项目的路径），末尾列出已带出的子项目；配套/横向联系（如 rson-rpc 与 openrpc-ts）只在末尾提示，不会自动带入记忆，需要时按提示里的项目名单独查。`expand: false` 时只查所给项目本身 + `general`。
 - `recall` 优先返回观察，被观察覆盖的原始事实不再重复；未整理的原始事实仍会出现。只取原始事实传 `types: ["world", "experience"]`。
   - **事实**（`world` / `experience`）：写入时认可并记录的原始事实。
   - **观察**（`observation`）：后台综合多条事实的结论；同一项目范围的事实统一整理，不按提交或版本分域。
@@ -53,7 +53,7 @@ memory_write_private(content: "我偏好用 advisory lock 而非 Redis 锁做下
 
 - 问答值得复用（尤其综合了多条记忆或 `reflect` 结论）就调 `save_quick_ref(question, project, scope?)`；一次性、临时性追问不用建。
 - `question` 用中文写问题本身（不要写答案）；答案由系统生成并自动维护。同项目同范围已有近似问题会直接返回已有 id，不用查重。`scope` 默认 `team`，可选 `private`（仅自己可见）。
-- 生成完成前查询暂不会用到它，不用重试或重建。生成后 `reflect` 自动检索；`recall` 命中时附带 `quick_refs`（`question` + 现成答案 `content`），直接采用。
+- 生成完成前查询暂不会用到它，不用重试或重建。生成后 `reflect` 自动检索；`recall` 命中时附带「问/答」现成答案，直接采用。
 
 ## 总览
 
