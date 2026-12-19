@@ -17,27 +17,27 @@ description: 长期记忆读写规范。需要回忆过去的约定、决策、�
 
 1. 宽问题（整体架构、模块边界、关键约定）先 `search_overviews`（中文关键词，`project` 可选）找总览，命中后 `get_overview(overview_id)` 读全文，直接据此回答；不确定有哪些总览用 `list_overviews`。总览没命中、不相关或内容过时，再走下面两步。
 2. 任务开始，或用户提到“之前 / 上次 / 我们定过”，或涉及已有约定、决策、踩坑时，先用中文关键词调 `reflect`（`project` 必填）。默认综合所给项目 + 全部子仓库/嵌套子仓库（按仓库包含图向下展开）+ `general`（自动带上）；只查直接项目传 `expand: false`。
-3. 需要具体事实原文、多条条目、按 `types` / `version` 过滤时用 `recall`；`reflect` 结论不够细时再 `recall`，或换更聚焦的中文 `query` 重试。没查到就说没查到，不要编造。
+3. 需要具体事实原文、多条条目、按 `types` 过滤时用 `recall`；`reflect` 结论不够细时再 `recall`，或换更聚焦的中文 `query` 重试。没查到就说没查到，不要编造。
 
 - `query` 用中文关键词或短语（英文标识符、函数名、错误码原样保留），不要用英文整句。
-- 结果默认极简：`recall` / `list_memories` / `get_memory` 每条默认只有 `text`（有真实 commit 版本时附带 `version`；`recall` 关联命中附带 `relation: "related"` 与 `via` 路径）；`reflect` 返回综合后的 `text`。需要 `id`、日期、`state` 等定位信息才传 `detail: "full"`。
+- 结果默认极简：`recall` / `list_memories` / `get_memory` 每条默认只有 `text`（`recall` 关联命中附带 `relation: "related"` 与 `via` 路径）；`reflect` 返回综合后的 `text`。需要 `id`、日期、`state` 等定位信息才传 `detail: "full"`。
 - `recall` / `reflect` 默认覆盖所给项目 + 全部子仓库/嵌套子仓库 + `general`（自动带上），关联命中带 `relation` 与 `via`（从查询项目到来源项目的路径）。`related_projects` 是可达项目的嵌套树（键为项目名，嵌套为包含路径，`{}` 为叶子）；`linked_projects` 是配套/横向联系提示（如 rson-rpc 与 openrpc-ts），不会自动带入记忆，需要时按提示里的项目名单独查。`expand: false` 时只查所给项目本身 + `general`，`related_projects` 仍会列出。
 - `recall` 优先返回观察，被观察覆盖的原始事实不再重复；未整理的原始事实仍会出现。只取原始事实传 `types: ["world", "experience"]`。
-  - **事实**（`world` / `experience`）：带写入时的 `version`，可按 commit 过滤。
-  - **观察**（`observation`）：后台综合多条事实的结论；带真实版本的事实只在同版本内整理，观察带对应 `version`；`version:all` 是未指定版本的通用/历史观察。需要核对具体版本时读原始事实。
-- 条目带真实 commit 版本时默认返回 `version`（`version:all` 不返回），无需传参。`version` 参数只在要按某次代码提交筛选时传（同时命中该版本与 `version:all` 通用条目）；不知道、非开发或与代码版本无关时不传。`reflect` 的版本归因与跨版本冲突分析由系统在综合结论里自动完成，调用方不用指定版本。`list_tags(prefix?)` 可查看现有标签（如 `version:`）。
+  - **事实**（`world` / `experience`）：写入时认可并记录的原始事实。
+  - **观察**（`observation`）：后台综合多条事实的结论；同一项目范围的事实统一整理，不按提交或版本分域。
+- 记忆不携带提交、分支或版本号，也不按版本过滤或返回：不要因为记忆里提到的提交在本地或远端找不到，就推断它属于已删除分支、已过时或需要重写。冲突与过时由 `reflect` 按内容和时间、作者说明分歧。`list_tags(prefix?)` 可查看现有标签（如 `project:`）。
 
 ## 写
 
 - 只存未来会话用得上的：决策及理由、约定/规范/流程、配置与版本约束、工具链与代码风格偏好、踩坑结论、待办与负责人。一条一事，写清主体和结论；不存寒暄、临时状态、整段对话、密钥。
 - `content` / `context` 统一用中文，英文标识符、函数名、错误码、命令、配置键原样保留。
 - 共享还是个人：对别人也有用选 `memory_write`，只对自己有意义选 `memory_write_private`，拿不准选共享；写入后可见范围改不了。
-- **共享记忆不写只在本机成立的东西**：本机绝对路径、被 git 忽略或未提交的文件、本机环境（主机名、内网 IP、端口、代理、本地工具版本）、仅本地的分支/stash/改动、凭据在本机的存放位置。判断标准：刚 clone 仓库的同事能照着做吗？不能就写 `memory_write_private`。仓库文件写相对路径。
+- **共享记忆不写只在本机成立的东西**：本机绝对路径、被 git 忽略或未提交的文件、本机环境（主机名、内网 IP、端口、代理、本地工具版本）、仅本地的分支/stash/改动、本地未推送提交上的临时状态或结论、凭据在本机的存放位置。判断标准：刚 clone 仓库的同事能照着做吗？不能就写 `memory_write_private`。仓库文件写相对路径。
 - 写入是异步的：刚写完立刻查可能查不到，不要因此重写或反复确认。
-- 参数：`content` 必填；`project` 必填（见下节）；`version` 可选，代码相关时传当前短 sha（`git rev-parse --short HEAD`），不要写进 `content`；`context` 可选，给后台提炼的补充背景。
+- 参数：`content` 必填；`project` 必填（见下节）；`context` 可选，给后台提炼的补充背景。没有版本或提交参数，也不要把 commit 号写进内容。
 
 ```
-memory_write(content: "数据库迁移脚本必须可回滚，PR 描述写明回滚步骤", project: "server", version: "a1b2c3d")
+memory_write(content: "数据库迁移脚本必须可回滚，PR 描述写明回滚步骤", project: "server")
 memory_write_private(content: "我偏好用 advisory lock 而非 Redis 锁做下单互斥", project: "server")
 ```
 
@@ -63,5 +63,5 @@ memory_write_private(content: "我偏好用 advisory lock 而非 Redis 锁做下
 
 ## 记忆过时或写错了
 
-- 没有修改工具：直接写一条新事实说明现状，系统会在后台把新旧说法整理成当前状态；不必先查旧说法复述，也不要重复写同一件事。想保留“当时是这么定的”，靠事实的 `version` 标签。
+- 没有修改工具：确认内容过时或被否定时直接写一条新事实说明现状（如“更新：……”），系统会在后台把新旧说法整理成当前状态；不必先查旧说法复述，也不要重复写同一件事。多条记忆矛盾时 `reflect` 会按日期、作者说明分歧；不要为了“对齐提交版本”而改写或复写记忆。想保留“当时是这么定的”，在 `content` 写清时间和前提。
 - 只有原始事实不该存在（范围写错、误写敏感信息、内容完全无用）才作废：`list_memories`（用 `q` 过滤并传 `detail: "full"` 拿 id）→ `get_memory` 确认 → `invalidate_memory(memory_id, reason)`。观察不能直接作废（会报错），随源事实更新。作废不可恢复；标签或范围写错了只能找管理员。
